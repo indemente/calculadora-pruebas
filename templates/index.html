@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Notas IMPROVE | Colegio de San Luis Gonzaga</title>
+    <style>
+        :root {
+            --primary: #1b365d;
+            --primary-light: #2b548f;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --bajo-bg: #fee2e2;
+            --bajo-text: #991b1b;
+            --basico-bg: #fef3c7;
+            --basico-text: #92400e;
+            --alto-bg: #dbeafe;
+            --alto-text: #1e40af;
+            --superior-bg: #dcfce7;
+            --superior-text: #166534;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px 12px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--primary);
+            color: #ffffff;
+            padding: 22px 24px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.35rem;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .privacy-note {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary-light);
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            color: #1e3a8a;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.92rem;
+            margin-bottom: 6px;
+            color: var(--primary);
+        }
+
+        .field input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 1.05rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            transition: border-color 0.2s;
+        }
+
+        .field input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 18px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .alert-error {
+            background: var(--bajo-bg);
+            color: var(--bajo-text);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-weight: 500;
+        }
+
+        .results-card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .summary-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1.5px solid var(--border);
+        }
+
+        .summary-grade {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .summary-meta {
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .bajo { background: var(--bajo-bg); color: var(--bajo-text); }
+        .basico { background: var(--basico-bg); color: var(--basico-text); }
+        .alto { background: var(--alto-bg); color: var(--alto-text); }
+        .superior { background: var(--superior-bg); color: var(--superior-text); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.94rem;
+        }
+
+        th {
+            background: #f9fafb;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        td.num, th.num {
+            text-align: center;
+        }
+
+        .nota-cell {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .scale-box {
+            background: var(--card);
+            padding: 18px 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            font-size: 0.88rem;
+        }
+
+        .scale-box h3 {
+            font-size: 0.98rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .scale-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+        }
+
+        .scale-item {
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Conversor de Resultados IMPROVE</h1>
+            <p>Colegio de San Luis Gonzaga • Escala Institucional (1.0 a 5.0)</p>
+        </div>
+
+        <div class="card">
+            <div class="privacy-note">
+                Ingrese únicamente el puntaje (<strong>0 a 100</strong>) obtenido en cada asignatura tal como aparece en la plataforma. No se solicitan ni almacenan datos personales.
+            </div>
+
+            {% if error %}
+                <div class="alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" action="/">
+                <div class="grid-inputs">
+                    {% for asig in asignaturas %}
+                        <div class="field">
+                            <label for="{{ asig.id }}">{{ asig.nombre }}</label>
+                            <input
+                                type="number"
+                                id="{{ asig.id }}"
+                                name="{{ asig.id }}"
+                                min="0"
+                                max="100"
+                                step="1"
+                                required
+                                placeholder="0 - 100"
+                                value="{{ valores.get(asig.id, '') }}"
+                            >
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">Calcular Notas</button>
+                    <a href="/" class="btn btn-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+
+        {% if resultados and resumen %}
+        <div class="results-card">
+            <div class="summary-box">
+                <div>
+                    <div class="summary-meta">PROMEDIO GENERAL (5 ÁREAS)</div>
+                    <div class="summary-grade">{{ resumen.promedio }} <span style="font-size: 1rem; font-weight: 500; color: #6b7280;">/ 5.0</span></div>
+                    <div class="summary-meta">Puntaje Global estimado: <strong>{{ resumen.puntaje_global }} / 500</strong></div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="margin-bottom: 6px;">
+                        <span class="badge {{ resumen.clase }}">{{ resumen.nivel }}</span>
+                    </div>
+                    <div>
+                        <span class="badge {{ 'superior' if resumen.estado == 'APROBÓ' else 'bajo' }}">
+                            ESTADO: {{ resumen.estado }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Asignatura</th>
+                        <th class="num">Puntaje</th>
+                        <th class="num">Nota</th>
+                        <th>Escala Nacional</th>
+                        <th class="num">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fila in resultados %}
+                    <tr>
+                        <td><strong>{{ fila.asignatura }}</strong></td>
+                        <td class="num">{{ fila.puntaje }}</td>
+                        <td class="num nota-cell">{{ fila.nota }}</td>
+                        <td><span class="badge {{ fila.clase }}">{{ fila.nivel }}</span></td>
+                        <td class="num">
+                            <span class="badge {{ 'superior' if fila.estado == 'Aprobó' else 'bajo' }}">
+                                {{ fila.estado }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <div class="scale-box">
+            <h3>Escala de Valoración Institucional (Aprobación &ge; 3.5)</h3>
+            <div class="scale-grid">
+                <div class="scale-item bajo">1.0 a 3.4: Bajo</div>
+                <div class="scale-item basico">3.5 a 3.9: Básico</div>
+                <div class="scale-item alto">4.0 a 4.7: Alto</div>
+                <div class="scale-item superior">4.8 a 5.0: Superior</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
