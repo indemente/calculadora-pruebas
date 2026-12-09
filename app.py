@@ -11,9 +11,38 @@ ASIGNATURAS = [
     {"id": "ingles", "nombre": "Inglés"},
 ]
 
+NIVELES_CALCULO = {
+    "intermedio": {
+        "nombre": "Nivel Intermedio (Aprueba desde 56 pts)",
+        "exponente": 0.82,
+        "rangos": {
+            "bajo": "0 a 55 pts",
+            "basico": "56 a 69 pts",
+            "alto": "70 a 92 pts",
+            "superior": "93 a 100 pts",
+        },
+    },
+    "exigente": {
+        "nombre": "Nivel Exigente (Aprueba desde 62 pts)",
+        "exponente": 1.00,
+        "rangos": {
+            "bajo": "0 a 61 pts",
+            "basico": "62 a 73 pts",
+            "alto": "74 a 93 pts",
+            "superior": "94 a 100 pts",
+        },
+    },
+}
+
 
 def redondear_un_decimal(valor: Decimal) -> Decimal:
     return valor.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
+
+def calcular_nota(puntaje: Decimal, exponente: float) -> Decimal:
+    proporcion = float(puntaje) / 100.0
+    nota_exacta = Decimal(str(1.0 + 4.0 * (proporcion ** exponente)))
+    return redondear_un_decimal(nota_exacta)
 
 
 def clasificar_desempeno(nota: Decimal) -> dict:
@@ -21,27 +50,23 @@ def clasificar_desempeno(nota: Decimal) -> dict:
         return {
             "nivel": "DESEMPEÑO BAJO",
             "clase": "bajo",
-            "aprobado": False,
             "estado": "Reprobó",
         }
     if nota < Decimal("4.0"):
         return {
             "nivel": "DESEMPEÑO BÁSICO",
             "clase": "basico",
-            "aprobado": True,
             "estado": "Aprobó",
         }
     if nota < Decimal("4.8"):
         return {
             "nivel": "DESEMPEÑO ALTO",
             "clase": "alto",
-            "aprobado": True,
             "estado": "Aprobó",
         }
     return {
         "nivel": "DESEMPEÑO SUPERIOR",
         "clase": "superior",
-        "aprobado": True,
         "estado": "Aprobó",
     }
 
@@ -52,6 +77,12 @@ def index():
     resumen = None
     error = None
     valores_ingresados = {}
+    nivel_seleccionado = request.form.get("nivel", "intermedio")
+
+    if nivel_seleccionado not in NIVELES_CALCULO:
+        nivel_seleccionado = "intermedio"
+
+    config_nivel = NIVELES_CALCULO[nivel_seleccionado]
 
     if request.method == "POST":
         try:
@@ -73,8 +104,7 @@ def index():
                         f"El puntaje de {asig['nombre']} debe estar entre 0 y 100."
                     )
 
-                nota_exacta = Decimal("1.0") + (puntaje * Decimal("0.04"))
-                nota = redondear_un_decimal(nota_exacta)
+                nota = calcular_nota(puntaje, config_nivel["exponente"])
                 clasificacion = clasificar_desempeno(nota)
 
                 puntajes_numericos[campo] = puntaje
@@ -94,7 +124,6 @@ def index():
             promedio = redondear_un_decimal(suma_notas / Decimal("5"))
             clasificacion_general = clasificar_desempeno(promedio)
 
-            # Puntaje global ponderado (/500) para verificación visual del padre
             global_ponderado = (
                 Decimal("3")
                 * (
@@ -116,16 +145,20 @@ def index():
                 "clase": clasificacion_general["clase"],
                 "estado": clasificacion_general["estado"].upper(),
                 "puntaje_global": puntaje_global,
+                "nombre_nivel": config_nivel["nombre"],
             }
 
         except ValueError as exc:
             error = str(exc)
         except Exception:
-            error = "Por favor verifica que todos los puntajes sean números válidos entre 0 y 100."
+            error = "Verifica que todos los puntajes sean números válidos entre 0 y 100."
 
     return render_template(
         "index.html",
         asignaturas=ASIGNATURAS,
+        niveles=NIVELES_CALCULO,
+        nivel_seleccionado=nivel_seleccionado,
+        rangos_activos=config_nivel["rangos"],
         valores=valores_ingresados,
         resultados=resultados,
         resumen=resumen,
