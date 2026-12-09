@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Conversor de Notas IMPROVE | Colegio de San Luis Gonzaga</title>
+    <title>Conversor de Puntajes a Notas (1.0 a 5.0)</title>
     <style>
         :root {
             --primary: #1b365d;
@@ -76,6 +76,34 @@
             color: #1e3a8a;
             margin-bottom: 20px;
             border-radius: 4px;
+        }
+
+        .level-box {
+            margin-bottom: 20px;
+        }
+
+        .level-box label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.92rem;
+            margin-bottom: 6px;
+            color: var(--primary);
+        }
+
+        .level-box select {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 0.98rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .level-box select:focus {
+            outline: none;
+            border-color: var(--primary-light);
         }
 
         .grid-inputs {
@@ -252,18 +280,26 @@
             font-weight: 600;
             text-align: center;
         }
+
+        .scale-sub {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-top: 2px;
+            opacity: 0.9;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>Conversor de Resultados IMPROVE</h1>
-            <p>Colegio de San Luis Gonzaga • Escala Institucional (1.0 a 5.0)</p>
+            <h1>Conversor de Puntajes a Notas</h1>
+            <p>Escala de Valoración de 1.0 a 5.0</p>
         </div>
 
         <div class="card">
             <div class="privacy-note">
-                Ingrese únicamente el puntaje (<strong>0 a 100</strong>) obtenido en cada asignatura tal como aparece en la plataforma. No se solicitan ni almacenan datos personales.
+                Ingrese únicamente el puntaje (<strong>0 a 100</strong>) obtenido en cada asignatura. No se solicitan ni almacenan nombres ni datos personales.
             </div>
 
             {% if error %}
@@ -271,6 +307,17 @@
             {% endif %}
 
             <form method="POST" action="/">
+                <div class="level-box">
+                    <label for="nivel">Nivel de exigencia de la evaluación</label>
+                    <select id="nivel" name="nivel">
+                        {% for clave, datos in niveles.items() %}
+                            <option value="{{ clave }}" {% if nivel_seleccionado == clave %}selected{% endif %}>
+                                {{ datos.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
                 <div class="grid-inputs">
                     {% for asig in asignaturas %}
                         <div class="field">
@@ -304,6 +351,7 @@
                     <div class="summary-meta">PROMEDIO GENERAL (5 ÁREAS)</div>
                     <div class="summary-grade">{{ resumen.promedio }} <span style="font-size: 1rem; font-weight: 500; color: #6b7280;">/ 5.0</span></div>
                     <div class="summary-meta">Puntaje Global estimado: <strong>{{ resumen.puntaje_global }} / 500</strong></div>
+                    <div class="summary-meta" style="margin-top: 2px;">Cálculo aplicado: <strong>{{ resumen.nombre_nivel }}</strong></div>
                 </div>
                 <div style="text-align: right;">
                     <div style="margin-bottom: 6px;">
@@ -347,12 +395,24 @@
         {% endif %}
 
         <div class="scale-box">
-            <h3>Escala de Valoración Institucional (Aprobación &ge; 3.5)</h3>
+            <h3>Escala de Valoración (Aprobación &ge; 3.5)</h3>
             <div class="scale-grid">
-                <div class="scale-item bajo">1.0 a 3.4: Bajo</div>
-                <div class="scale-item basico">3.5 a 3.9: Básico</div>
-                <div class="scale-item alto">4.0 a 4.7: Alto</div>
-                <div class="scale-item superior">4.8 a 5.0: Superior</div>
+                <div class="scale-item bajo">
+                    1.0 a 3.4: Bajo
+                    <span class="scale-sub">{{ rangos_activos.bajo }}</span>
+                </div>
+                <div class="scale-item basico">
+                    3.5 a 3.9: Básico
+                    <span class="scale-sub">{{ rangos_activos.basico }}</span>
+                </div>
+                <div class="scale-item alto">
+                    4.0 a 4.7: Alto
+                    <span class="scale-sub">{{ rangos_activos.alto }}</span>
+                </div>
+                <div class="scale-item superior">
+                    4.8 a 5.0: Superior
+                    <span class="scale-sub">{{ rangos_activos.superior }}</span>
+                </div>
             </div>
         </div>
     </div>
